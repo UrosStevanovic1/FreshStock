@@ -13,7 +13,10 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "FreshStock uses the camera to let you take photos of food items."
+      }
     },
     "android": {
       "adaptiveIcon": {

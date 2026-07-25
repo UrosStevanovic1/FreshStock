@@ -5,6 +5,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
 import { RootStackParamList } from '../App';
 import { useInventory } from '../context/InventoryContext';
+import { scheduleExpiryNotification } from '../utils/notifications';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'AddItem'>;
 
@@ -44,6 +45,7 @@ export default function AddItemScreen() {
 
     try {
       await addItem({ name, category, quantity, location, expiryDate, photoUri: photoUri ?? '' });
+      await scheduleExpiryNotification(name, expiryDate);
       navigation.goBack();
     } catch (error: any) {
       Alert.alert('Error saving item', error.message);
