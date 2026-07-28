@@ -17,7 +17,6 @@ export default function LoginScreen() {
     setIsSubmitting(true);
     try {
       await login(email.trim(), password);
-      // No need to navigate manually — App.tsx watches auth state and switches screens automatically
     } catch (error: any) {
       Alert.alert('Login failed', error.message);
     } finally {

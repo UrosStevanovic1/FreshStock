@@ -14,7 +14,7 @@ import StorageLocationsScreen from './screens/StorageLocationsScreen';
 export type RootStackParamList = {
   Login: undefined;
   Dashboard: undefined;
-  Inventory: undefined;
+  Inventory: { filter?: 'expired' } | undefined;
   AddItem: undefined;
   ItemDetails: { itemId: string };
   StorageLocations: undefined;

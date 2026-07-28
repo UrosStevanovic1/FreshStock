@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-import { Platform } from 'react-native';
+
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -32,10 +32,10 @@ export async function scheduleExpiryNotification(itemName: string, expiryDate: s
 
   const expiry = new Date(expiryDate);
   const notifyDate = new Date(expiry);
-  notifyDate.setDate(notifyDate.getDate() - 2); // 2 days before expiry
-  notifyDate.setHours(9, 0, 0, 0); // 9am reminder
+  notifyDate.setDate(notifyDate.getDate() - 2); 
+  notifyDate.setHours(9, 0, 0, 0); 
 
-  // Don't schedule notifications for dates in the past
+  
   if (notifyDate.getTime() <= Date.now()) return null;
 
   const id = await Notifications.scheduleNotificationAsync({

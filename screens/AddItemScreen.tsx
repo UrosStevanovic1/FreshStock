@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, ScrollView, Alert, Image } from 'react-native';
+import { View, Text, TextInput, Button, StyleSheet, ScrollView, Alert, Image, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
@@ -8,6 +8,8 @@ import { useInventory } from '../context/InventoryContext';
 import { scheduleExpiryNotification } from '../utils/notifications';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'AddItem'>;
+
+const STORAGE_LOCATIONS = ['Fridge', 'Freezer', 'Shelf', 'Storage Room'];
 
 export default function AddItemScreen() {
   const navigation = useNavigation<NavProp>();
@@ -64,7 +66,22 @@ export default function AddItemScreen() {
       <TextInput style={styles.input} value={quantity} onChangeText={setQuantity} placeholder="e.g. 2 liters" />
 
       <Text style={styles.label}>Storage Location</Text>
-      <TextInput style={styles.input} value={location} onChangeText={setLocation} placeholder="e.g. Fridge" />
+      <View style={styles.locationRow}>
+        {STORAGE_LOCATIONS.map((loc) => {
+          const isSelected = location === loc;
+          return (
+            <TouchableOpacity
+              key={loc}
+              style={[styles.locationChip, isSelected && styles.locationChipSelected]}
+              onPress={() => setLocation(loc)}
+            >
+              <Text style={[styles.locationChipText, isSelected && styles.locationChipTextSelected]}>
+                {loc}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
       <Text style={styles.label}>Expiry Date *</Text>
       <TextInput style={styles.input} value={expiryDate} onChangeText={setExpiryDate} placeholder="YYYY-MM-DD" />
@@ -89,6 +106,31 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 10,
     fontSize: 16,
+  },
+  locationRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  locationChip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    backgroundColor: '#f2f2f2',
+  },
+  locationChipSelected: {
+    backgroundColor: '#2C5F2D',
+    borderColor: '#2C5F2D',
+  },
+  locationChipText: {
+    color: '#333',
+    fontSize: 14,
+  },
+  locationChipTextSelected: {
+    color: '#fff',
+    fontWeight: '600',
   },
   preview: {
     width: '100%',

@@ -1,40 +1,20 @@
 import { useMemo } from 'react';
-import { View, Text, Button, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, Button, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../App';
 import { useAuth } from '../context/AuthContext';
 import { useInventory } from '../context/InventoryContext';
+import { bucketItems } from '../utils/expiry';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'Dashboard'>;
-
-function daysUntil(dateStr: string): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const expiry = new Date(dateStr);
-  const diffMs = expiry.getTime() - today.getTime();
-  return Math.round(diffMs / (1000 * 60 * 60 * 24));
-}
 
 export default function DashboardScreen() {
   const navigation = useNavigation<NavProp>();
   const { logout, user } = useAuth();
   const { items, loading } = useInventory();
 
-  const { expired, expiringSoon, fresh } = useMemo(() => {
-    const expired: typeof items = [];
-    const expiringSoon: typeof items = [];
-    const fresh: typeof items = [];
-
-    for (const item of items) {
-      const days = daysUntil(item.expiryDate);
-      if (days < 0) expired.push(item);
-      else if (days <= 3) expiringSoon.push(item);
-      else fresh.push(item);
-    }
-
-    return { expired, expiringSoon, fresh };
-  }, [items]);
+  const { expired, expiringSoon, fresh } = useMemo(() => bucketItems(items), [items]);
 
   if (loading) {
     return (
@@ -50,10 +30,15 @@ export default function DashboardScreen() {
       <Text style={styles.email}>Logged in as: {user?.email}</Text>
 
       <View style={styles.statsRow}>
-        <View style={[styles.statCard, styles.expiredCard]}>
+        <TouchableOpacity
+          style={[styles.statCard, styles.expiredCard]}
+          onPress={() => navigation.navigate('Inventory', { filter: 'expired' })}
+          disabled={expired.length === 0}
+        >
           <Text style={styles.statNumber}>{expired.length}</Text>
           <Text style={styles.statLabel}>Expired</Text>
-        </View>
+          {expired.length > 0 && <Text style={styles.tapHint}>Tap to view</Text>}
+        </TouchableOpacity>
         <View style={[styles.statCard, styles.soonCard]}>
           <Text style={styles.statNumber}>{expiringSoon.length}</Text>
           <Text style={styles.statLabel}>Expiring Soon</Text>
@@ -81,18 +66,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: 'bold' },
   email: { color: '#666', marginBottom: 20 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 24, flexWrap: 'wrap' },
-  statCard: {
-    flex: 1,
-    minWidth: 90,
-    padding: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
+  statCard: { flex: 1, minWidth: 90, padding: 14, borderRadius: 10, alignItems: 'center' },
   expiredCard: { backgroundColor: '#fdecea' },
   soonCard: { backgroundColor: '#fff4e0' },
   freshCard: { backgroundColor: '#e7f7ec' },
   statNumber: { fontSize: 24, fontWeight: 'bold' },
   statLabel: { color: '#555', marginTop: 4, textAlign: 'center' },
+  tapHint: { fontSize: 10, color: '#c0392b', marginTop: 4, fontStyle: 'italic' },
   buttonGroup: { marginTop: 8 },
   gap: { height: 10 },
 });

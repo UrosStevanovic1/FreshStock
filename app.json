@@ -15,8 +15,10 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "FreshStock uses the camera to let you take photos of food items."
-      }
+        "NSCameraUsageDescription": "FreshStock uses the camera to let you take photos of food items.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.urosstevanovic.FreshStock"
     },
     "android": {
       "adaptiveIcon": {
@@ -28,6 +30,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f3a2ac0a-cdf9-463a-86d9-a090ba2fefe4"
+      }
     }
   }
 }
