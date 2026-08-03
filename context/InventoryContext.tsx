@@ -19,7 +19,7 @@ export interface FoodItem {
   category: string;
   quantity: string;
   location: string;
-  expiryDate: string; // format: YYYY-MM-DD
+  expiryDate: string; 
   photoUri: string;
 }
 
